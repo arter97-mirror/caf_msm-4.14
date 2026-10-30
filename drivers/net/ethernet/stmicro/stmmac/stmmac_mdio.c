@@ -18,6 +18,8 @@
 
   Author: Carl Shaw <carl.shaw@st.com>
   Maintainer: Giuseppe Cavallaro <peppe.cavallaro@st.com>
+
+  Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 *******************************************************************************/
 
 #include <linux/io.h>
@@ -74,6 +76,9 @@ static int stmmac_mdio_read(struct mii_bus *bus, int phyaddr, int phyreg)
 	u32 v;
 	int data = 0;
 	u32 value = MII_BUSY;
+
+	if (priv->plat->clks_suspended)
+		return -EBUSY;
 
 	value |= (phyaddr << priv->hw->mii.addr_shift)
 		& priv->hw->mii.addr_mask;
@@ -134,6 +139,8 @@ static int stmmac_mdio_write(struct mii_bus *bus, int phyaddr, int phyreg,
 	int data = phydata;
 	int ret;
 
+	if (priv->plat->clks_suspended)
+		return -EBUSY;
 	value |= (phyaddr << priv->hw->mii.addr_shift)
 		& priv->hw->mii.addr_mask;
 	value |= (phyreg << priv->hw->mii.reg_shift) & priv->hw->mii.reg_mask;
