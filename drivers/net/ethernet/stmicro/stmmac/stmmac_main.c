@@ -2134,7 +2134,8 @@ if (priv->dev->stats.tx_packets == 1)
 
 	if (unlikely(netif_tx_queue_stopped(netdev_get_tx_queue(priv->dev,
 								queue))) &&
-	    stmmac_tx_avail(priv, queue) > tx_q->dma_tx_desc_sz / 4) {
+	    stmmac_tx_avail(priv, queue) > tx_q->dma_tx_desc_sz / 4 &&
+	    !priv->plat->clks_suspended) {
 
 		netif_dbg(priv, tx_done, priv->dev,
 			  "%s: restart transmit\n", __func__);
@@ -3389,6 +3390,9 @@ static netdev_tx_t stmmac_xmit(struct sk_buff *skb, struct net_device *dev)
 	unsigned int eth_type;
 	int tx_packets = 0;
 	bool set_ic = false;
+
+	if (priv->plat->clks_suspended)
+		return NETDEV_TX_BUSY;
 
 	trace_stmmac_xmit_entry(queue);
 	GET_ETH_TYPE(skb->data, eth_type);
